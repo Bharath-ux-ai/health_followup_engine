@@ -1,10 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Banknote, Calculator, Check, Copy, HeartHandshake, HelpCircle,
-  IndianRupee, Sparkles, TrendingUp, Users,
-} from "lucide-react";
+import { Calculator, Check, Copy, Sparkles } from "lucide-react";
 import { useToast } from "@/components/providers";
 import { Button, Card, CardHeader } from "@/components/ui";
 

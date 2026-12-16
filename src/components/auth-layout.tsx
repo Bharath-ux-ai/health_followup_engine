@@ -14,7 +14,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           <Image src="/brand/logo-white.png" alt="TEC THA" width={280} height={140} className="h-auto w-[240px]" priority />
           <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-xs font-semibold text-violet-300">
             <Sparkles className="size-3.5 text-violet-400" />
-            <span>Interactive Demo Ready</span>
+            <span>{process.env.NEXT_PUBLIC_DEMO_MODE === "true" ? "Interactive Demo Ready" : "Hospital Follow-Up Portal"}</span>
           </div>
         </div>
 

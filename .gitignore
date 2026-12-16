@@ -3,7 +3,6 @@
 backend/.env
 *.db
 *.db-*
-!backend/tectha-demo.db
 backups/
 api.log
 api-err.log

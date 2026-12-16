@@ -167,13 +167,14 @@ def _config_out(cfg: WhatsAppConfig) -> dict:
     token = decrypt_secret(cfg.access_token_enc)
     from app.core.config import get_settings
     s = get_settings()
+    webhook_base = (s.WEBHOOK_BASE_URL or s.PUBLIC_APP_URL).rstrip("/")
     return {
         "mode": cfg.mode.value, "phone_number_id": cfg.phone_number_id, "waba_id": cfg.waba_id,
         "display_phone_number": cfg.display_phone_number, "verified_name": cfg.verified_name,
         "access_token_set": bool(token), "access_token_hint": mask_secret(token),
         "app_secret_set": bool(cfg.app_secret_enc), "last_verified_at": cfg.last_verified_at.isoformat() if cfg.last_verified_at else None,
         "last_error": cfg.last_error,
-        "webhook_url": f"{s.PUBLIC_APP_URL.rstrip('/')}/api/webhooks/whatsapp",
+        "webhook_url": f"{webhook_base}/api/webhooks/whatsapp",
         "verify_token_configured": bool(s.WHATSAPP_VERIFY_TOKEN), "platform_app_secret_configured": bool(s.META_APP_SECRET),
         "api_version": s.WHATSAPP_API_VERSION,
         "ready_for_live": bool(cfg.phone_number_id and token and (cfg.app_secret_enc or s.META_APP_SECRET) and s.WHATSAPP_VERIFY_TOKEN),

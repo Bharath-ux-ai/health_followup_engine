@@ -5,6 +5,10 @@ from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+_DEMO_SECRET_KEY = "tectha-demo-secret-key-32-chars-long-min-len!!"
+_DEMO_ENCRYPTION_KEY = "bXl0ZXN0ZW5jcnlwdGlvbmtleWZvcmRlbW9wdXJwb3NlczE="
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -16,8 +20,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./tectha-demo.db"
 
     # Security
-    SECRET_KEY: str = Field(default="tectha-demo-secret-key-32-chars-long-min-len!!", min_length=32)
-    ENCRYPTION_KEY: str = "bXl0ZXN0ZW5jcnlwdGlvbmtleWZvcmRlbW9wdXJwb3NlczE="
+    SECRET_KEY: str = Field(default=_DEMO_SECRET_KEY, min_length=32)
+    ENCRYPTION_KEY: str = _DEMO_ENCRYPTION_KEY
     ACCESS_TOKEN_MINUTES: int = 12 * 60
     SESSION_COOKIE_NAME: str = "tt_session"
     COOKIE_SECURE: bool = False
@@ -28,6 +32,7 @@ class Settings(BaseSettings):
 
     # Public URLs
     PUBLIC_APP_URL: str = "http://localhost:3000"  # used in booking links and password-reset emails
+    WEBHOOK_BASE_URL: str = ""  # optional backend URL for Meta webhooks (defaults to PUBLIC_APP_URL)
 
     # WhatsApp Business Platform (Cloud API)
     WHATSAPP_GRAPH_BASE_URL: str = "https://graph.facebook.com"
@@ -56,6 +61,18 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "no-reply@tectha.example"
     SMTP_STARTTLS: bool = True
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, v):
+        if isinstance(v, str):
+            # Managed Postgres providers (Railway/Render) often inject postgres:// or postgresql://;
+            # SQLAlchemy needs postgresql+psycopg:// for psycopg v3.
+            if v.startswith("postgres://"):
+                return "postgresql+psycopg://" + v[len("postgres://"):]
+            if v.startswith("postgresql://"):
+                return "postgresql+psycopg://" + v[len("postgresql://"):]
+        return v
+
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def _split_origins(cls, v):
@@ -68,6 +85,10 @@ class Settings(BaseSettings):
         if self.ENVIRONMENT == "production":
             self.COOKIE_SECURE = True
             self.DEMO_MODE = False
+            if self.SECRET_KEY == _DEMO_SECRET_KEY:
+                raise ValueError("Set a unique SECRET_KEY in production (do not use the demo default)")
+            if self.ENCRYPTION_KEY == _DEMO_ENCRYPTION_KEY:
+                raise ValueError("Set a unique ENCRYPTION_KEY in production (do not use the demo default)")
         return self
 
     @property

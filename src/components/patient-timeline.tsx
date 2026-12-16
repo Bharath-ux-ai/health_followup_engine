@@ -1,13 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  AlertTriangle, Calendar, CalendarCheck2, Check, CheckCircle2, Clock, MessageCircle, PhoneCall, RotateCcw,
-  Send, Stethoscope, User,
-} from "lucide-react";
+import { CalendarCheck2, CheckCircle2, Clock, MessageCircle, PhoneCall, RotateCcw, Send } from "lucide-react";
 import { Badge } from "@/components/status";
 import { Card, CardHeader } from "@/components/ui";
-import { fmtDate, fmtDateTime, fmtTime } from "@/lib/format";
+import { fmtDate, fmtTime } from "@/lib/format";
 import type { Appointment, Contact, FollowUp, Patient } from "@/lib/types";
 
 interface TimelineEvent {
@@ -22,7 +19,6 @@ interface TimelineEvent {
 }
 
 export function PatientTimeline({
-  patient,
   appointments,
   followups,
   contacts,

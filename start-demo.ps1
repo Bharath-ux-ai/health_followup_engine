@@ -44,6 +44,7 @@ $api = Start-Process -FilePath $py -ArgumentList "-m","uvicorn","app.main:app","
 Set-Location ..
 
 Write-Host "> Frontend build (first run takes a minute)"
+$env:NEXT_PUBLIC_DEMO_MODE = "true"
 if (-not (Test-Path node_modules)) { npm ci }
 npm run build
 if ($LASTEXITCODE -ne 0) { Stop-Process -Id $api.Id; throw "Frontend build failed" }

@@ -1,18 +1,14 @@
 import type { NextConfig } from "next";
 
 // Browser → Next.js → FastAPI.
-// 1. If API_INTERNAL_URL is set (e.g. backend on Render/Railway), proxy to that URL.
-// 2. In local development without env var, proxy to local FastAPI on http://127.0.0.1:8000.
-// 3. On Vercel without external URL, let Vercel route /api directly to the serverless Python function.
+// 1. Set API_INTERNAL_URL in Vercel (or Docker) to proxy /api/* to the external FastAPI server.
+// 2. In local development without API_INTERNAL_URL, proxies to local FastAPI on http://127.0.0.1:8000.
 const API_URL = process.env.API_INTERNAL_URL;
 
 const nextConfig: NextConfig = {
   // Docker images use the standalone server (NEXT_OUTPUT=standalone); `next start` is used locally.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   turbopack: {
     rules: {
       "*.css": {
@@ -28,7 +24,6 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV === "development") {
       return [{ source: "/api/:path*", destination: "http://127.0.0.1:8000/api/:path*" }];
     }
-    // On Vercel deployment, /api is handled natively by the serverless function
     return [];
   },
   async headers() {

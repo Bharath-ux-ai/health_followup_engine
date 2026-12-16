@@ -3,8 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  AlarmClock, ArrowRight, BarChart3, CalendarCheck2, CalendarPlus, Check, Copy, FastForward,
-  FlaskConical, LayoutDashboard, MessageCircle, QrCode, RotateCcw, Search, Send, Settings, User, Users,
+  ArrowRight, BarChart3, CalendarCheck2, CalendarPlus, Copy, FastForward,
+  FlaskConical, LayoutDashboard, MessageCircle, QrCode, RotateCcw, Search, Send, User, Users,
 } from "lucide-react";
 import { useAuth, useToast } from "@/components/providers";
 import { api, errorMessage } from "@/lib/api";
@@ -29,6 +29,17 @@ export function CommandPalette({
   onClose: () => void;
   onOpenQr: () => void;
 }) {
+  if (!open) return null;
+  return <CommandPaletteDialog onClose={onClose} onOpenQr={onOpenQr} />;
+}
+
+function CommandPaletteDialog({
+  onClose,
+  onOpenQr,
+}: {
+  onClose: () => void;
+  onOpenQr: () => void;
+}) {
   const router = useRouter();
   const toast = useToast();
   const { me, refresh, can } = useAuth();
@@ -37,6 +48,7 @@ export function CommandPalette({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const h = me?.hospital;
+  const isDemo = Boolean(h?.is_demo);
 
   // Build command items
   const items: CommandItem[] = useMemo(() => {
@@ -57,7 +69,7 @@ export function CommandPalette({
       {
         id: "copy-booking-link",
         title: "Copy Public Booking Link",
-        subtitle: h ? `/book/${h.slug}` : "/book/tectha-clinic",
+        subtitle: h ? `/book/${h.slug}` : "Shareable patient booking link",
         icon: Copy,
         section: "Actions",
         keywords: ["link", "share", "url", "patient", "booking"],
@@ -204,43 +216,12 @@ export function CommandPalette({
           router.push("/reports");
         },
       },
-    );
-
-    if (h?.is_demo) {
-      list.push({
-        id: "nav-demo",
-        title: "Demo Control Cockpit",
-        subtitle: "Simulated clock, Mr. Ravi stepper, and data reset",
-        icon: FlaskConical,
-        section: "Navigation",
-        keywords: ["demo", "clock", "ravi", "reset", "simulation"],
-        action: () => {
-          onClose();
-          router.push("/demo");
-        },
-      });
-    }
-
-    // Demo Patients
-    list.push(
-      {
-        id: "patient-ravi",
-        title: "Mr. Ravi (Guided Scenario Patient)",
-        subtitle: "Primary guided journey: Dr. Arun Kumar · 98765 00001",
-        icon: User,
-        section: "Demo Patients",
-        keywords: ["ravi", "patient", "demo"],
-        action: () => {
-          onClose();
-          router.push("/demo");
-        },
-      },
       {
         id: "patient-list",
         title: "Browse All Hospital Patients",
         subtitle: "Patient contact logs, appointment histories and consent",
         icon: Users,
-        section: "Demo Patients",
+        section: "Navigation",
         keywords: ["patients", "directory", "search"],
         action: () => {
           onClose();
@@ -249,8 +230,37 @@ export function CommandPalette({
       },
     );
 
+    if (isDemo) {
+      list.push(
+        {
+          id: "nav-demo",
+          title: "Demo Control Cockpit",
+          subtitle: "Simulated clock, Mr. Ravi stepper, and data reset",
+          icon: FlaskConical,
+          section: "Navigation",
+          keywords: ["demo", "clock", "ravi", "reset", "simulation"],
+          action: () => {
+            onClose();
+            router.push("/demo");
+          },
+        },
+        {
+          id: "patient-ravi",
+          title: "Mr. Ravi (Guided Scenario Patient)",
+          subtitle: "Primary guided journey: Dr. Arun Kumar · 98765 00001",
+          icon: User,
+          section: "Demo Patients",
+          keywords: ["ravi", "patient", "demo"],
+          action: () => {
+            onClose();
+            router.push("/demo");
+          },
+        },
+      );
+    }
+
     return list;
-  }, [h, can, onClose, onOpenQr, refresh, router, toast]);
+  }, [h, isDemo, can, onClose, onOpenQr, refresh, router, toast]);
 
   // Filter items based on query
   const filtered = useMemo(() => {
@@ -264,18 +274,14 @@ export function CommandPalette({
     );
   }, [items, query]);
 
-  // Focus input when opened
+  // Focus input on mount
   useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveIdx(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
-  }, [open]);
+    const timer = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Keyboard navigation
   useEffect(() => {
-    if (!open) return;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -293,9 +299,7 @@ export function CommandPalette({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, filtered, activeIdx, onClose]);
-
-  if (!open) return null;
+  }, [filtered, activeIdx, onClose]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-16 sm:p-6 sm:pt-24">
@@ -318,7 +322,7 @@ export function CommandPalette({
               setQuery(e.target.value);
               setActiveIdx(0);
             }}
-            placeholder="Type a command, search pages or patients... (e.g. 'clock', 'ravi', 'qr')"
+            placeholder={isDemo ? "Type a command, search pages or patients... (e.g. 'clock', 'ravi', 'qr')" : "Type a command or search pages... (e.g. 'follow-up', 'patients', 'qr')"}
             className="w-full text-base font-medium text-ink placeholder:text-slate-400 focus:outline-none"
           />
           <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-muted">

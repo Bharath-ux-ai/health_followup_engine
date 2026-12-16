@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
-import { Check, Copy, Download, Printer, QrCode, Stethoscope, X } from "lucide-react";
+import { Check, Copy, Printer, Stethoscope } from "lucide-react";
 import { useToast } from "@/components/providers";
 import { Button, Modal } from "@/components/ui";
 
@@ -18,9 +17,10 @@ export function ClinicQrModal({ open, onClose, hospitalName, slug, city }: QrMod
   const toast = useToast();
   const [copied, setCopied] = useState(false);
 
+  const fallbackOrigin = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/\/$/, "");
   const bookingUrl = typeof window !== "undefined"
     ? `${window.location.origin}/book/${slug}`
-    : `https://tectha-demo.vercel.app/book/${slug}`;
+    : `${fallbackOrigin}/book/${slug}`;
 
   // QR Server generates a crisp, high-resolution SVG/PNG
   const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=320x320&margin=10&data=${encodeURIComponent(bookingUrl)}`;

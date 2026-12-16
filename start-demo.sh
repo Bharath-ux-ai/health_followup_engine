@@ -37,6 +37,7 @@ API_PID=$!
 cd ..
 
 echo "▶ Frontend build (first run takes a minute)"
+export NEXT_PUBLIC_DEMO_MODE=true
 [ -d node_modules ] || npm ci
 npm run build > ../web-build.log 2>&1 || { echo "Frontend build failed — see web-build.log"; kill $API_PID; exit 1; }
 trap 'kill $API_PID 2>/dev/null' EXIT
